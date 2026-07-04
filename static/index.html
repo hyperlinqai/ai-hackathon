@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mise en Place — Cooking To-Do</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Fraunces"', 'Georgia', 'serif'],
+            body: ['"DM Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            kitchen: {
+              cream: '#faf6ef',
+              parchment: '#f0e6d8',
+              terracotta: '#c45c3e',
+              terracottaDark: '#9e3f28',
+              sage: '#5c7a62',
+              ink: '#2a2118',
+              muted: '#6b5d4f',
+            },
+          },
+          boxShadow: {
+            card: '0 4px 24px -4px rgba(42, 33, 24, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #faf6ef;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(196, 92, 62, 0.08), transparent),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    }
+    .todo-enter { animation: slideIn 0.35s ease-out backwards; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .check-pop:checked + span { animation: pop 0.2s ease; }
+    @keyframes pop {
+      50% { transform: scale(1.15); }
+    }
+  </style>
+</head>
+<body class="font-body text-kitchen-ink min-h-screen antialiased">
+  <div id="app" class="max-w-2xl mx-auto px-4 py-8 sm:py-12">
+    <header class="mb-10">
+      <p class="text-kitchen-sage text-sm font-medium tracking-wide uppercase mb-1">Hackathon kitchen</p>
+      <h1 class="font-display text-4xl sm:text-5xl font-semibold text-kitchen-ink tracking-tight">
+        Mise en Place
+      </h1>
+      <p class="mt-2 text-kitchen-muted max-w-md">Your cooking checklist — prep, cook, serve, cleanup.</p>
+      <p id="ai-badge" class="mt-3 inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-kitchen-parchment text-kitchen-muted">
+        Checking AI…
+      </p>
+    </header>
+
+    <section class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-card border border-kitchen-parchment p-5 sm:p-6 mb-6">
+      <form id="add-form" class="flex flex-col sm:flex-row gap-3">
+        <div class="flex-1 flex flex-col gap-2">
+          <input
+            id="title-input"
+            type="text"
+            placeholder="What needs doing?"
+            maxlength="500"
+            required
+            class="w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-4 py-3 text-kitchen-ink placeholder:text-kitchen-muted/60 focus:outline-none focus:ring-2 focus:ring-kitchen-terracotta/40 focus:border-kitchen-terracotta"
+          />
+          <div class="flex gap-2 flex-wrap">
+            <select id="category-input" class="rounded-lg border border-kitchen-parchment bg-white px-3 py-2 text-sm text-kitchen-ink focus:outline-none focus:ring-2 focus:ring-kitchen-sage/30">
+              <option value="prep">Prep</option>
+              <option value="cook">Cook</option>
+              <option value="serve">Serve</option>
+              <option value="cleanup">Cleanup</option>
+            </select>
+            <input
+              id="notes-input"
+              type="text"
+              placeholder="Notes (optional)"
+              maxlength="2000"
+              class="flex-1 min-w-[140px] rounded-lg border border-kitchen-parchment bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-kitchen-sage/30"
+            />
+          </div>
+        </div>
+        <button
+          type="submit"
+          class="sm:self-start rounded-xl bg-kitchen-terracotta hover:bg-kitchen-terracottaDark text-white font-medium px-6 py-3 transition-colors shadow-sm"
+        >
+          Add step
+        </button>
+      </form>
+    </section>
+
+    <section class="bg-white/60 backdrop-blur-sm rounded-2xl shadow-card border border-kitchen-parchment p-5 sm:p-6 mb-6">
+      <button type="button" id="ai-toggle" class="flex w-full items-center justify-between text-left group">
+        <span class="font-display text-lg font-semibold text-kitchen-ink">Import from recipe text</span>
+        <span id="ai-chevron" class="text-kitchen-muted group-hover:text-kitchen-terracotta transition-transform">▼</span>
+      </button>
+      <div id="ai-panel" class="hidden mt-4 space-y-3">
+        <input
+          id="dish-name-input"
+          type="text"
+          placeholder="Dish name (optional)"
+          class="w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-kitchen-terracotta/30"
+        />
+        <textarea
+          id="recipe-text"
+          rows="5"
+          placeholder="Paste a recipe, bullet list, or rough plan…"
+          class="w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-kitchen-terracotta/30 resize-y"
+        ></textarea>
+        <label class="flex items-center gap-2 text-sm text-kitchen-muted cursor-pointer">
+          <input type="checkbox" id="replace-incomplete" class="rounded border-kitchen-parchment text-kitchen-terracotta focus:ring-kitchen-terracotta" />
+          Replace current open steps before import
+        </label>
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" id="ai-preview" class="rounded-xl border border-kitchen-sage text-kitchen-sage hover:bg-kitchen-sage/10 px-4 py-2 text-sm font-medium transition-colors">
+            Preview steps
+          </button>
+          <button type="button" id="ai-import" class="rounded-xl bg-kitchen-sage hover:bg-kitchen-sage/90 text-white px-4 py-2 text-sm font-medium transition-colors">
+            Import to list
+          </button>
+        </div>
+        <pre id="ai-preview-out" class="hidden text-xs bg-kitchen-ink/5 rounded-xl p-4 overflow-x-auto text-kitchen-muted whitespace-pre-wrap"></pre>
+      </div>
+    </section>
+
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-display text-xl font-semibold">Today&apos;s steps</h2>
+      <span id="progress-label" class="text-sm text-kitchen-muted">0 / 0 done</span>
+    </div>
+    <div id="progress-bar" class="h-1.5 rounded-full bg-kitchen-parchment mb-6 overflow-hidden">
+      <div id="progress-fill" class="h-full bg-kitchen-terracotta transition-all duration-500 rounded-full" style="width: 0%"></div>
+    </div>
+
+    <ul id="todo-list" class="space-y-2" aria-live="polite"></ul>
+    <p id="empty-state" class="hidden text-center py-16 text-kitchen-muted">
+      Nothing on the board yet. Add a step or import a recipe.
+    </p>
+
+    <p id="error-banner" class="hidden fixed bottom-4 left-4 right-4 max-w-md mx-auto rounded-xl bg-kitchen-terracottaDark text-white text-sm px-4 py-3 shadow-lg"></p>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
