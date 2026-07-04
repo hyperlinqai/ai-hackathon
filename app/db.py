@@ -18,6 +18,16 @@ CREATE TABLE IF NOT EXISTS cooking_todos (
 );
 
 CREATE INDEX IF NOT EXISTS idx_cooking_todos_sort ON cooking_todos (completed, sort_order, id);
+
+CREATE TABLE IF NOT EXISTS meal_plans (
+    id SERIAL PRIMARY KEY,
+    plan_for_date DATE NOT NULL,
+    request_json JSONB NOT NULL,
+    result_json JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_meal_plans_created ON meal_plans (created_at DESC);
 """
 
 

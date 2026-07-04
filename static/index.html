@@ -53,18 +53,23 @@
   </style>
 </head>
 <body class="font-body text-kitchen-ink min-h-screen antialiased">
-  <div id="app" class="max-w-2xl mx-auto px-4 py-8 sm:py-12">
-    <header class="mb-10">
+  <div id="app" class="max-w-4xl mx-auto px-4 py-8 sm:py-12">
+    <header class="mb-8">
       <p class="text-kitchen-sage text-sm font-medium tracking-wide uppercase mb-1">Hackathon kitchen</p>
       <h1 class="font-display text-4xl sm:text-5xl font-semibold text-kitchen-ink tracking-tight">
         Mise en Place
       </h1>
-      <p class="mt-2 text-kitchen-muted max-w-md">Your cooking checklist — prep, cook, serve, cleanup.</p>
+      <p class="mt-2 text-kitchen-muted max-w-lg">Cooking checklist and structured daily meal planning.</p>
       <p id="ai-badge" class="mt-3 inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-kitchen-parchment text-kitchen-muted">
         Checking AI…
       </p>
+      <nav class="mt-6 flex gap-2 p-1 bg-kitchen-parchment/80 rounded-xl w-fit" aria-label="Sections">
+        <button type="button" id="tab-kitchen" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white shadow-sm text-kitchen-ink">Kitchen steps</button>
+        <button type="button" id="tab-meal-plan" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-kitchen-muted hover:text-kitchen-ink">Meal plan</button>
+      </nav>
     </header>
 
+    <div id="view-kitchen">
     <section class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-card border border-kitchen-parchment p-5 sm:p-6 mb-6">
       <form id="add-form" class="flex flex-col sm:flex-row gap-3">
         <div class="flex-1 flex flex-col gap-2">
@@ -147,9 +152,81 @@
     <p id="empty-state" class="hidden text-center py-16 text-kitchen-muted">
       Nothing on the board yet. Add a step or import a recipe.
     </p>
+    </div>
+
+    <div id="view-meal-plan" class="hidden space-y-6">
+      <section class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-card border border-kitchen-parchment p-5 sm:p-6">
+        <h2 class="font-display text-xl font-semibold mb-1">Plan your day</h2>
+        <p class="text-sm text-kitchen-muted mb-4">Breakfast, lunch, dinner — plus grocery list, swaps, and budget check.</p>
+        <form id="meal-plan-form" class="grid sm:grid-cols-2 gap-4">
+          <label class="block text-sm">
+            <span class="text-kitchen-muted">Date</span>
+            <input type="date" id="mp-date" class="mt-1 w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-3 py-2.5" />
+          </label>
+          <label class="block text-sm">
+            <span class="text-kitchen-muted">Household size</span>
+            <input type="number" id="mp-household" min="1" max="12" value="2" class="mt-1 w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-3 py-2.5" />
+          </label>
+          <label class="block text-sm">
+            <span class="text-kitchen-muted">Daily budget (USD)</span>
+            <input type="number" id="mp-budget" min="5" step="1" value="25" class="mt-1 w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-3 py-2.5" />
+          </label>
+          <label class="block text-sm sm:col-span-2">
+            <span class="text-kitchen-muted">Dietary notes</span>
+            <input type="text" id="mp-diet" placeholder="e.g. vegetarian, low sodium" class="mt-1 w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-3 py-2.5" />
+          </label>
+          <label class="block text-sm sm:col-span-2">
+            <span class="text-kitchen-muted">Preferences</span>
+            <input type="text" id="mp-prefs" placeholder="e.g. quick lunches, Indian-inspired dinner" class="mt-1 w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-3 py-2.5" />
+          </label>
+          <label class="block text-sm sm:col-span-2">
+            <span class="text-kitchen-muted">Already in pantry</span>
+            <input type="text" id="mp-pantry" placeholder="oil, rice, spices…" class="mt-1 w-full rounded-xl border border-kitchen-parchment bg-kitchen-cream/50 px-3 py-2.5" />
+          </label>
+          <div class="sm:col-span-2 flex flex-wrap gap-2">
+            <button type="submit" id="mp-generate" class="rounded-xl bg-kitchen-terracotta hover:bg-kitchen-terracottaDark text-white font-medium px-5 py-2.5">Generate plan</button>
+            <button type="button" id="mp-load-latest" class="rounded-xl border border-kitchen-sage text-kitchen-sage px-4 py-2.5 text-sm font-medium">Load last saved</button>
+          </div>
+        </form>
+      </section>
+
+      <div id="meal-plan-results" class="hidden space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="mp-title" class="font-display text-2xl font-semibold"></h2>
+            <p id="mp-meta" class="text-sm text-kitchen-muted mt-1"></p>
+          </div>
+          <div id="mp-budget-badge" class="rounded-xl px-4 py-3 text-sm max-w-xs border"></div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4" id="mp-meals-grid"></div>
+
+        <section class="bg-white/80 rounded-2xl border border-kitchen-parchment p-5">
+          <h3 class="font-display text-lg font-semibold mb-3">Grocery list</h3>
+          <ul id="mp-grocery" class="space-y-2"></ul>
+          <p id="mp-grocery-total" class="mt-3 text-sm font-medium text-kitchen-ink"></p>
+        </section>
+
+        <section class="bg-white/80 rounded-2xl border border-kitchen-parchment p-5">
+          <h3 class="font-display text-lg font-semibold mb-3">Substitutions</h3>
+          <ul id="mp-subs" class="space-y-3"></ul>
+        </section>
+
+        <section id="mp-budget-tips" class="bg-kitchen-parchment/50 rounded-2xl border border-kitchen-parchment p-5 hidden">
+          <h3 class="font-display text-lg font-semibold mb-2">Budget notes</h3>
+          <ul id="mp-tips" class="list-disc pl-5 text-sm text-kitchen-muted space-y-1"></ul>
+        </section>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="mp-save" class="rounded-xl bg-kitchen-sage text-white px-4 py-2.5 text-sm font-medium">Save plan</button>
+          <button type="button" id="mp-import-kitchen" class="rounded-xl border border-kitchen-terracotta text-kitchen-terracotta px-4 py-2.5 text-sm font-medium">Send to kitchen steps</button>
+        </div>
+      </div>
+    </div>
 
     <p id="error-banner" class="hidden fixed bottom-4 left-4 right-4 max-w-md mx-auto rounded-xl bg-kitchen-terracottaDark text-white text-sm px-4 py-3 shadow-lg"></p>
   </div>
   <script src="/static/app.js"></script>
+  <script src="/static/meal-plan.js"></script>
 </body>
 </html>

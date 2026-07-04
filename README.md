@@ -43,3 +43,17 @@ Without these, `/api/ai/parse` and `/api/ai/import` use a simple line-based fall
 | POST | `/api/ai/import` | Parse + insert todos |
 
 Todo fields: `title`, `notes`, `category` (`prep` \| `cook` \| `serve` \| `cleanup`), `completed`, `sort_order`.
+
+## Meal planning
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/meal-plan/generate` | Full day plan (B/L/D, grocery, substitutions, budget scoring) |
+| POST | `/api/meal-plan/generate/save` | Generate and persist |
+| GET | `/api/meal-plan/latest` | Last saved plan |
+| POST | `/api/meal-plan/import-prep` | Push plan into kitchen todos |
+| POST | `/api/meal-plan/{id}/import-prep` | Import from saved plan |
+
+Budget statuses: `comfortable`, `within_budget`, `tight`, `over_budget` (computed from grocery total vs `daily_budget`).
+
+UI: **Meal plan** tab in the SPA.

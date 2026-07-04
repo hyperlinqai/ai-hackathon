@@ -38,6 +38,18 @@ function showError(message) {
   clearTimeout(errorTimer);
   errorTimer = setTimeout(() => els.errorBanner.classList.add('hidden'), 5000);
 }
+window.showAppError = showError;
+window.showAppNotice = (message) => {
+  els.errorBanner.textContent = message;
+  els.errorBanner.classList.remove('hidden', 'bg-kitchen-terracottaDark');
+  els.errorBanner.classList.add('bg-kitchen-sage');
+  clearTimeout(errorTimer);
+  errorTimer = setTimeout(() => {
+    els.errorBanner.classList.add('hidden');
+    els.errorBanner.classList.remove('bg-kitchen-sage');
+    els.errorBanner.classList.add('bg-kitchen-terracottaDark');
+  }, 5000);
+};
 
 async function request(path, options = {}) {
   const res = await fetch(`${API}${path}`, {
@@ -109,6 +121,7 @@ async function loadTodos() {
   todos = await request('/todos');
   renderList();
 }
+window.reloadKitchenTodos = loadTodos;
 
 async function toggleTodo(id) {
   const todo = todos.find((t) => t.id === id);

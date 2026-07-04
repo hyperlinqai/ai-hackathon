@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.db import close_db, init_db
+from app.routes.meal_plan import router as meal_plan_router
 from app.routes.todos import ai_router, router as todos_router
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -26,6 +27,7 @@ app = FastAPI(
 
 app.include_router(todos_router)
 app.include_router(ai_router)
+app.include_router(meal_plan_router)
 
 if STATIC_DIR.is_dir():
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
